@@ -23,7 +23,30 @@ function fromBase(str, base) {
   return result;
 }
 
-const generateCombinations = (arr, k) => {
+function lagrangeInterpolation(points) {
+  let f0 = 0n;
+
+  for (let i = 0; i < points.length; i++) {
+    let xi = points[i].x;
+    let yi = points[i].y;
+
+    let num = 1n;
+    let den = 1n;
+
+    for (let j = 0; j < points.length; j++) {
+      if (i === j) continue;
+      let xj = points[j].x;
+      num *= -xj;
+      den *= (xi - xj);
+    }
+
+    f0 += (yi * num) / den;
+  }
+
+  return f0;
+}
+
+function generateCombinations(arr, k) {
   let result = [];
 
   function backtrack(start, curr) {
@@ -40,10 +63,9 @@ const generateCombinations = (arr, k) => {
 
   backtrack(0, []);
   return result;
-};
+}
 
 const shares = [];
-
 for (let i = 1; i <= data.keys.n; i++) {
   let base = parseInt(data[i].base);
   let valueStr = data[i].value;
@@ -52,17 +74,30 @@ for (let i = 1; i <= data.keys.n; i++) {
   shares.push({ x, y });
 }
 
-const dataset = [];
+const subsetCollection = generateCombinations(shares, data.keys.k);
 
-for (var i = 1; i < 5; i++) {
-  let cur = [];
-  for (var j = i; j < i + 7; j++) {
-    cur.push(j);
-  }
-  dataset.push(cur);
+const secretVals = [];
+for (let subset of subsetCollection) {
+  let val = lagrangeInterpolation(subset);
+  secretVals.push({ val, subset });
 }
 
-let subsetCollection = [];
-subsetCollection = generateCombinations(shares, data.keys.k);
+const freq = {};
+for (let { val } of secretVals) {
+  let key = val.toString();
+  freq[key] = (freq[key] || 0) + 1;
+}
+let trueSecret = Object.entries(freq).sort((a, b) => b[1] - a[1])[0][0];
 
-console.log(subsetCollection);
+console.log("True Secret f(0):", trueSecret);
+
+let wrongShares = new Set();
+for (let { val, subset } of secretVals) {
+  if (val.toString() !== trueSecret.toString()) {
+    for (let s of subset) {
+      wrongShares.add(s.x.toString());
+    }
+  }
+}
+
+console.log("Potential Wrong Shares:", [...wrongShares]);
