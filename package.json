@@ -1,0 +1,11 @@
+{
+  "name": "hashira",
+  "version": "1.0.0",
+  "main": "hasira.js",
+  "scripts": {
+    "dev": "nodemon hashira.js"
+  },
+  "author": "",
+  "license": "ISC",
+  "description": ""
+}
